@@ -3,6 +3,7 @@
 *
 
 !.gitignore
+!README.md
 !aw_check.py
 !aw_music_watcher.py
 !aw_report.py
