@@ -5,6 +5,8 @@
 !.gitignore
 !README.md
 !aw_check.py
+!aw_insight.py
+!aw_insight.html
 !aw_music_watcher.py
 !aw_report.py
 !aw_report_v2.py

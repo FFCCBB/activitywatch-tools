@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时间之河 · ActivityWatch 洞察</title>
+<style>
+  :root{
+    --bg:#080b14; --panel:#111827; --panel2:#151d2e; --line:#243049;
+    --txt:#e7edf7; --dim:#8b9ab4; --dim2:#5d6b85;
+    --accent:#38d9c4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;line-height:1.5}
+  .wrap{max-width:1360px;margin:0 auto;padding:32px 28px 80px}
+
+  /* header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.5px}
+  .brand h1 span{background:linear-gradient(90deg,#38d9c4,#5aa9ff);-webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;background-clip:text}
+  .brand p{margin:6px 0 0;color:var(--dim);font-size:13px}
+  .meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;
+    display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  button{cursor:pointer;background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:7px 13px;font-size:12px;transition:.15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* hero */
+  .hero{background:linear-gradient(135deg,#131c30,#0d1424);border:1px solid var(--line);
+    border-radius:18px;padding:30px 34px;margin-bottom:26px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;
+    background:radial-gradient(circle,rgba(56,217,196,.12),transparent 70%);pointer-events:none}
+  .hero .kicker{font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+  .hero .statement{font-size:30px;font-weight:600;margin:12px 0 6px;letter-spacing:.3px}
+  .hero .statement b{color:#fff;font-size:38px;font-weight:750}
+  .hero .sub{color:var(--dim);font-size:15px}
+  .hero .sub em{font-style:normal;color:#ff9f43;font-weight:600}
+  .hero .trio{display:flex;gap:34px;margin-top:24px;flex-wrap:wrap}
+  .hero .trio div{min-width:120px}
+  .hero .trio .n{font-size:26px;font-weight:700}
+  .hero .trio .l{font-size:12px;color:var(--dim);margin-top:2px}
+
+  /* panels */
+  .grid{display:grid;gap:20px;margin-bottom:20px}
+  .g2{grid-template-columns:1.35fr 1fr}
+  @media(max-width:960px){.g2{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .panel h2{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:.3px}
+  .panel .hint{color:var(--dim2);font-size:11px;margin-bottom:18px}
+
+  /* river */
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);
+    color:var(--dim);cursor:pointer;user-select:none;transition:.15s}
+  .chip:hover,.chip.on{color:#fff;border-color:currentColor}
+  #river{width:100%;height:300px;display:block;overflow:visible}
+  .axis{font-size:10px;fill:var(--dim2)}
+  .river-band{transition:opacity .2s;cursor:pointer}
+  .river-band.dim{opacity:.12}
+
+  /* compass */
+  .compass-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  #compass{width:280px;height:280px;flex:none}
+  .comp-info{flex:1;min-width:150px}
+  .comp-info .big{font-size:30px;font-weight:700}
+  .comp-info .lbl{font-size:12px;color:var(--dim)}
+  .legend{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .legend-row .sw{width:9px;height:9px;border-radius:2px;flex:none}
+  .legend-row .nm{flex:1;color:var(--dim)}
+  .legend-row .pc{font-weight:600}
+
+  /* chapters */
+  .chapters{display:flex;flex-direction:column;gap:0}
+  .chapter{display:grid;grid-template-columns:52px 18px 1fr auto;gap:12px;align-items:start;
+    padding:11px 0;border-bottom:1px solid rgba(36,48,73,.5);cursor:default}
+  .chapter:last-child{border-bottom:0}
+  .chapter .hh{font-size:12px;color:var(--dim);padding-top:2px;font-variant-numeric:tabular-nums}
+  .chapter .mark{width:10px;height:10px;border-radius:50%;margin-top:4px;box-shadow:0 0 10px currentColor}
+  .chapter .ttl{font-size:14px;font-weight:600}
+  .chapter .ttl small{font-weight:400;color:var(--dim);font-size:11px;margin-left:8px}
+  .chapter .dur{font-size:13px;font-weight:600;color:var(--txt);text-align:right}
+  .chapter .dur small{display:block;color:var(--dim2);font-size:10px;font-weight:400}
+
+  /* density */
+  .density{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px}
+  .dbar{flex:1;min-width:3px;border-radius:2px 2px 0 0;position:relative;
+    transition:.2s;cursor:pointer}
+  .dbar:hover{filter:brightness(1.4)}
+  .dlab{display:flex;justify-content:space-between;font-size:10px;color:var(--dim2);margin-top:6px}
+
+  /* music */
+  .music{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .music .m{display:flex;align-items:center;gap:8px;font-size:13px}
+  .music .m .sw{width:9px;height:9px;border-radius:50%;background:#c084fc}
+
+  .empty{color:var(--dim2);font-size:13px;padding:20px 0;text-align:center}
+  .foot{color:var(--dim2);font-size:11px;text-align:center;margin-top:30px}
+  .tip{position:fixed;pointer-events:none;background:#0b1120;border:1px solid var(--accent);
+    border-radius:8px;padding:9px 12px;font-size:12px;color:var(--txt);z-index:99;
+    box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:320px;opacity:0;transition:opacity .12s}
+  .tip b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>时间之河 <span>/ INSIGHT</span></h1>
+      <p>把 174 次切换还原成一天的故事 · 数据来自 ActivityWatch 本地服务</p>
+    </div>
+    <div class="meta">
+      <span><i class="dot"></i>实时</span>
+      <span id="span">载入中…</span>
+      <button id="refresh">刷新数据</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="kicker">YOUR DAY, UNPACKED</div>
+    <div class="statement" id="statement">正在解读你的一天…</div>
+    <div class="sub" id="sub"></div>
+    <div class="trio" id="trio"></div>
+  </section>
+
+  <div class="grid g2">
+    <div class="panel">
+      <h2>① 时间之河</h2>
+      <div class="hint">河面宽度 = 专注时长 · 颜色 = 活动类别 · 点击图例聚焦 · 悬停看详情</div>
+      <div class="chips" id="chips"></div>
+      <svg id="river" viewBox="0 0 800 300" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="panel">
+      <h2>② 一日罗盘</h2>
+      <div class="hint">24 小时环形视图 · 亮弧是你醒着并被记录的时段</div>
+      <div class="compass-wrap">
+        <svg id="compass" viewBox="0 0 300 300"></svg>
+        <div class="comp-info">
+          <div class="big" id="compBig">—</div>
+          <div class="lbl">被记录的活动时间</div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="panel">
+      <h2>③ 一天的章节</h2>
+      <div class="hint">碎片已合并 · 连续同类活动（间隔 ≤ 90 秒）归为一章</div>
+      <div class="chapters" id="chapters"></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:20px">
+        <h2>④ 切换节奏</h2>
+        <div class="hint">每 15 分钟内的窗口切换次数 · 越高越碎片化</div>
+        <div class="density" id="density"></div>
+        <div class="dlab"><span id="dstart"></span><span id="dend"></span></div>
+      </div>
+      <div class="panel">
+        <h2>⑤ 背景音轨</h2>
+        <div class="hint">并行活动，不计入上面的时间总量</div>
+        <div class="music" id="music"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">时间之河 · 本地渲染，数据不出机器 · <code>py aw_insight.py</code> 启动 · 每 60 秒自动刷新</div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const API = '/api/data';
+const tip = document.getElementById('tip');
+let DATA = null, focus = null;
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(sec){
+  sec=Math.max(0,sec||0);
+  if(sec<60) return Math.round(sec)+'秒';
+  if(sec<3600){const m=Math.floor(sec/60),s=Math.round(sec%60);return s?`${m}分${s}秒`:`${m}分钟`}
+  const h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return m?`${h}小时${m}分`:`${h}小时`;
+}
+function showTip(e, html){tip.innerHTML=html;tip.style.opacity=1;moveTip(e)}
+function moveTip(e){
+  let x=e.clientX+14,y=e.clientY+14;
+  if(x+330>innerWidth)x=e.clientX-330;
+  if(y+120>innerHeight)y=e.clientY-100;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.style.opacity=0}
+
+async function load(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    DATA=await r.json();
+    if(DATA.error)throw new Error(DATA.error);
+    render();
+    document.getElementById('span').textContent=DATA.date+' · '+DATA.span+' · 更新于 '+DATA.generated;
+  }catch(e){
+    document.getElementById('statement').textContent='数据读取失败：'+esc(e.message);
+  }
+}
+
+function render(){
+  renderHero(); renderChips(); renderRiver(); renderCompass();
+  renderChapters(); renderDensity(); renderMusic();
+}
+
+function renderHero(){
+  const s=DATA.stats;
+  if(!s.count){document.getElementById('statement').textContent='还没有采集到数据';return}
+  const top=DATA.cats[0];
+  document.getElementById('statement').innerHTML=
+    `这一段时间，你醒着的 <b>${fmt(s.total_sec)}</b> 被记录了下来`;
+  document.getElementById('sub').innerHTML=
+    `其中 <em>${fmt(top.sec)}</em> 交给了「${esc(top.name)}」，占 ${top.pct}% · 全场 ${s.count} 段活动`;
+  const trio=[
+    [s.short_ratio+'%','停留不足 30 秒的碎片'],
+    [s.count+' 次','窗口切换'],
+    [fmt(s.avg_sec),'平均每次停留'],
+    [s.chapters+' 章','合并后的故事段落'],
+  ];
+  document.getElementById('trio').innerHTML=trio.map(t=>
+    `<div><div class="n">${t[0]}</div><div class="l">${t[1]}</div></div>`).join('');
+}
+
+function renderChips(){
+  const c=document.getElementById('chips');
+  c.innerHTML='<span class="chip'+(focus===null?' on':'')+'" data-cat="">全部</span>'+
+    DATA.cats.map(x=>`<span class="chip${focus===x.name?' on':''}" data-cat="${esc(x.name)}" style="color:${x.color}">${esc(x.name)} ${x.pct}%</span>`).join('');
+  c.querySelectorAll('.chip').forEach(el=>el.onclick=()=>{
+    focus=el.dataset.cat||null; renderChips(); renderRiver();
+  });
+}
+
+/* ---------- Stream graph ---------- */
+function riverData(){
+  const ev=DATA.events;
+  if(!ev.length)return null;
+  let minH=Math.min(...ev.map(e=>e.hour)),maxH=Math.max(...ev.map(e=>e.hour+e.dur/3600));
+  minH=Math.floor(minH*2)/2;maxH=Math.ceil(maxH*2)/2;
+  if(maxH-minH<.5)maxH=minH+.5;
+  const N=160,step=(maxH-minH)/N;
+  const slots=Array.from({length:N},()=>({}));
+  ev.forEach(e=>{
+    const a=e.hour,b=e.hour+e.dur/3600;
+    for(let i=0;i<N;i++){
+      const s=minH+i*step,t=s+step;
+      const ov=Math.min(b,t)-Math.max(a,s);
+      if(ov>0)slots[i][e.cat]=(slots[i][e.cat]||0)+ov;
+    }
+  });
+  return {slots,minH,maxH,step,order:DATA.cats.map(c=>c.name)};
+}
+function smoothPath(pts){
+  if(pts.length<2)return '';
+  let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=1;i<pts.length;i++){
+    const p0=pts[i-1],p1=pts[i];
+    const mx=(p0[0]+p1[0])/2;
+    d+=` C ${mx.toFixed(1)} ${p0[1].toFixed(1)}, ${mx.toFixed(1)} ${p1[1].toFixed(1)}, ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+  }
+  return d;
+}
+function renderRiver(){
+  const svg=document.getElementById('river');
+  const rd=riverData();
+  if(!rd){svg.innerHTML='<text x="400" y="150" class="axis" text-anchor="middle">暂无数据</text>';return}
+  const W=800,H=300,PADX=10,mid=H/2;
+  const {slots,minH,maxH,order}=rd;
+  const totals=slots.map(s=>order.reduce((a,c)=>a+(s[c]||0),0));
+  const maxTot=Math.max(...totals)||1;
+  const scale=(H*0.82)/maxTot;
+  const colorOf=n=>(DATA.cats.find(c=>c.name===n)||{}).color||'#64748b';
+  const X=i=>PADX+(i/(slots.length-1))*(W-2*PADX);
+
+  let out='';
+  // grid + hour labels
+  const hours=Math.ceil(maxH-minH);
+  for(let h=0;h<=hours;h++){
+    const hv=minH+h;if(hv>maxH)break;
+    const x=PADX+((hv-minH)/(maxH-minH))*(W-2*PADX);
+    out+=`<line x1="${x.toFixed(1)}" y1="18" x2="${x.toFixed(1)}" y2="${H-24}" stroke="#243049" stroke-width="1" opacity=".5"/>`;
+    out+=`<text x="${x.toFixed(1)}" y="${H-8}" class="axis" text-anchor="middle">${String(Math.floor(hv)).padStart(2,'0')}:${hv%1?String(Math.round((hv%1)*60)).padStart(2,'0'):'00'}</text>`;
+  }
+  out+=`<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="#243049" stroke-dasharray="3 4" opacity=".4"/>`;
+
+  // stacked bands (stream)
+  const active=order.filter(c=>!focus||c===focus);
+  // baseline from bottom: compute cumulative below each category
+  order.forEach(cat=>{
+    const below=new Array(slots.length).fill(0),top=new Array(slots.length).fill(0);
+    slots.forEach((s,i)=>{
+      const idx=order.indexOf(cat);
+      let acc=0;
+      for(let j=0;j<idx;j++)acc+=(s[order[j]]||0)*scale;
+      const h=(s[cat]||0)*scale;
+      const all=totals[i]*scale;
+      below[i]=mid-all/2+acc;
+      top[i]=below[i]+h;
+    });
+    const bpts=slots.map((_,i)=>[X(i),below[i]]);
+    const tpts=slots.map((_,i)=>[X(i),top[i]]).reverse();
+    const color=colorOf(cat);
+    const dim=focus&&focus!==cat?' dim':'';
+    // only render bands that have meaningful presence
+    const has=slots.some(s=>(s[cat]||0)>0.002);
+    if(!has)return;
+    const poly='M '+bpts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+
+      ' L '+tpts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+' Z';
+    out+=`<path class="river-band${dim}" d="${poly}" fill="${color}" fill-opacity=".82" stroke="${color}" stroke-width="1" data-cat="${esc(cat)}"/>`;
+  });
+  svg.innerHTML=out;
+  svg.querySelectorAll('.river-band').forEach(p=>{
+    p.onmousemove=e=>{
+      const cat=p.dataset.cat;
+      const c=DATA.cats.find(x=>x.name===cat);
+      showTip(e,`<b>${esc(cat)}</b><br>累计 ${fmt(c?.sec||0)} · 占 ${c?.pct||0}%<br><span style="color:#8b9ab4">点击上方图例可聚焦</span>`);
+    };
+    p.onmouseleave=hideTip;
+  });
+}
+
+/* ---------- Compass ---------- */
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function arc(cx,cy,r,a0,a1){
+  const[x0,y0]=polar(cx,cy,r,a0),[x1,y1]=polar(cx,cy,r,a1);
+  const large=(a1-a0)>180?1:0;
+  return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+function renderCompass(){
+  const svg=document.getElementById('compass');
+  const cx=150,cy=150,R=112;
+  let out='';
+  out+=`<circle cx="${cx}" cy="${cy}" r="${R+18}" fill="none" stroke="#243049" stroke-width="1"/>`;
+  out+=`<circle cx="${cx}" cy="${cy}" r="${R-18}" fill="none" stroke="#243049" stroke-width="1"/>`;
+  for(let h=0;h<24;h++){
+    const a=h/24*360;
+    const[x1,y1]=polar(cx,cy,R+18,a),[x2,y2]=polar(cx,cy,R+(h%6===0?27:23),a);
+    out+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${h%6===0?'#8b9ab4':'#3a4a68'}" stroke-width="${h%6===0?2:1}"/>`;
+    if(h%6===0){
+      const[tx,ty]=polar(cx,cy,R+38,a);
+      out+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="axis" text-anchor="middle" dominant-baseline="middle">${String(h).padStart(2,'0')}</text>`;
+    }
+  }
+  // event arcs, radius by category lane to reduce overlap
+  const lanes={}; DATA.cats.forEach((c,i)=>lanes[c.name]=R-12-(i%3)*9);
+  DATA.events.forEach(e=>{
+    const a0=e.hour/24*360;
+    let a1=(e.hour+e.dur/3600)/24*360;
+    if(a1-a0<.35)a1=a0+.35;
+    const r=lanes[e.cat]||R;
+    const dim=focus&&focus!==e.cat?' opacity=".15"':'';
+    out+=`<path d="${arc(cx,cy,r,a0,Math.min(a1,a0+90))}" stroke="${e.color}" stroke-width="5" fill="none" stroke-linecap="round"${dim}><title>${esc(e.cat)} ${fmt(e.dur)} · ${esc(e.app)}</title></path>`;
+  });
+  const s=DATA.stats;
+  out+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="27" font-weight="700" fill="#e7edf7">${(s.total_sec/3600).toFixed(1)}h</text>`;
+  out+=`<text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="11" fill="#8b9ab4">被记录</text>`;
+  svg.innerHTML=out;
+  document.getElementById('compBig').textContent=fmt(s.total_sec);
+  document.getElementById('legend').innerHTML=DATA.cats.slice(0,8).map(c=>
+    `<div class="legend-row"><span class="sw" style="background:${c.color}"></span><span class="nm">${esc(c.name)}</span><span class="pc" style="color:${c.color}">${c.pct}%</span></div>`).join('');
+}
+
+/* ---------- Chapters ---------- */
+function renderChapters(){
+  const box=document.getElementById('chapters');
+  if(!DATA.chapters.length){box.innerHTML='<div class="empty">暂无章节</div>';return}
+  box.innerHTML=DATA.chapters.map(c=>{
+    const sub=[c.top_app,c.top_host].filter(Boolean).map(esc).join(' · ');
+    return `<div class="chapter" style="color:${c.color}">
+      <div class="hh">${c.start_hm}<br><span style="color:var(--dim2)">${c.end_hm}</span></div>
+      <div class="mark" style="background:${c.color}"></div>
+      <div class="ttl" style="color:var(--txt)">${esc(c.title)}<small>${sub}</small></div>
+      <div class="dur">${fmt(c.sec)}<small>${c.events} 段合并</small></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Density ---------- */
+function renderDensity(){
+  const box=document.getElementById('density');
+  const d=DATA.density;
+  if(!d.length){box.innerHTML='<div class="empty">暂无数据</div>';return}
+  const max=Math.max(...d.map(x=>x.switches),1);
+  box.innerHTML=d.map(x=>{
+    const h=Math.max(3,x.switches/max*88);
+    return `<div class="dbar" style="height:${h.toFixed(1)}px;background:${x.color}" title="${x.slot} · ${x.switches} 次切换 · 主活动 ${esc(x.top)}"></div>`;
+  }).join('');
+  document.getElementById('dstart').textContent=d[0].slot;
+  document.getElementById('dend').textContent=d[d.length-1].slot;
+}
+
+/* ---------- Music ---------- */
+function renderMusic(){
+  const box=document.getElementById('music');
+  if(!DATA.music.length){box.innerHTML='<div class="empty">当前时段未检测到后台音乐播放</div>';return}
+  box.innerHTML=DATA.music.map(m=>`<div class="m"><span class="sw"></span><b>${esc(m.label)}</b><span style="color:var(--dim)">${fmt(m.sec)}</span></div>`).join('');
+}
+
+document.getElementById('refresh').onclick=load;
+setInterval(load,60000);
+load();
+</script>
+</body>
+</html>
