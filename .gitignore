@@ -1,0 +1,10 @@
+# 白名单：只跟踪 ActivityWatch 自定义监测脚本
+# 其余一切（安装包、截图、日志、报告输出等）全部忽略
+*
+
+!.gitignore
+!aw_check.py
+!aw_music_watcher.py
+!aw_report.py
+!aw_report_v2.py
+!parse_aw_i18n.py
