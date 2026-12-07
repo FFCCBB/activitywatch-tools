@@ -112,8 +112,8 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>时间之河 <span>/ INSIGHT</span></h1>
-      <p>把 174 次切换还原成一天的故事 · 数据来自 ActivityWatch 本地服务</p>
+      <h1>时间之河 <span>/ 洞察</span></h1>
+      <p id="tagline">把每一次切换还原成一天的故事 · 数据来自 ActivityWatch 本地服务</p>
     </div>
     <div class="meta">
       <span><i class="dot"></i>实时</span>
@@ -123,7 +123,7 @@
   </header>
 
   <section class="hero" id="hero">
-    <div class="kicker">YOUR DAY, UNPACKED</div>
+    <div class="kicker">你的一天 · 完整拆解</div>
     <div class="statement" id="statement">正在解读你的一天…</div>
     <div class="sub" id="sub"></div>
     <div class="trio" id="trio"></div>
@@ -203,6 +203,8 @@ async function load(){
     if(DATA.error)throw new Error(DATA.error);
     render();
     document.getElementById('span').textContent=DATA.date+' · '+DATA.span+' · 更新于 '+DATA.generated;
+    document.getElementById('tagline').textContent=
+      `把 ${DATA.stats.count} 次切换还原成一天的故事 · 数据来自 ActivityWatch 本地服务`;
   }catch(e){
     document.getElementById('statement').textContent='数据读取失败：'+esc(e.message);
   }
